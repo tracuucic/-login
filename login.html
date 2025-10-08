@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Đăng nhập / Đăng ký tài khoản</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #d0e6ff, #a2c2f0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      width: 300px;
+      text-align: center;
+    }
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      width: 95%;
+      padding: 10px;
+      margin-top: 10px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    #toggle {
+      color: #007bff;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 id="formTitle">Đăng nhập</h2>
+    <input type="email" id="email" placeholder="Nhập email"><br>
+    <input type="password" id="password" placeholder="Nhập mật khẩu"><br>
+    <button id="actionBtn">Đăng nhập</button>
+    <p id="toggleText">Chưa có tài khoản? <span id="toggle">Đăng ký</span></p>
+  </div>
+
+  <script type="module">
+    // ==== Kết nối Firebase ====
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } 
+      from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDyksVWuBPVVbHix7u-OZmIh8nFu66uNFo",
+      authDomain: "tracuucic-login.firebaseapp.com",
+      projectId: "tracuucic-login",
+      storageBucket: "tracuucic-login.firebasestorage.app",
+      messagingSenderId: "648747772689",
+      appId: "1:648747772689:web:69da6e1534ed63efddbab0",
+      measurementId: "G-ELVGHX2GL4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // ==== Xử lý đăng ký / đăng nhập ====
+    const actionBtn = document.getElementById("actionBtn");
+    const toggle = document.getElementById("toggle");
+    const toggleText = document.getElementById("toggleText");
+    const formTitle = document.getElementById("formTitle");
+
+    let isLogin = true;
+
+    toggle.addEventListener("click", () => {
+      isLogin = !isLogin;
+      if (isLogin) {
+        formTitle.innerText = "Đăng nhập";
+        actionBtn.innerText = "Đăng nhập";
+        toggleText.innerHTML = 'Chưa có tài khoản? <span id="toggle">Đăng ký</span>';
+      } else {
+        formTitle.innerText = "Đăng ký tài khoản";
+        actionBtn.innerText = "Đăng ký";
+        toggleText.innerHTML = 'Đã có tài khoản? <span id="toggle">Đăng nhập</span>';
+      }
+    });
+
+    document.body.addEventListener("click", (e) => {
+      if (e.target.id === "toggle") toggle.click();
+    });
+
+    actionBtn.addEventListener("click", async () => {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      if (!email || !password) {
+        alert("Vui lòng nhập đầy đủ email và mật khẩu");
+        return;
+      }
+
+      try {
+        if (isLogin) {
+          await signInWithEmailAndPassword(auth, email, password);
+          alert("Đăng nhập thành công!");
+          // Sau khi đăng nhập thành công bạn có thể chuyển tới trang khác:
+          // window.location.href = "index.html";
+        } else {
+          await createUserWithEmailAndPassword(auth, email, password);
+          alert("Đăng ký thành công! Bạn có thể đăng nhập ngay.");
+          isLogin = true;
+          formTitle.innerText = "Đăng nhập";
+          actionBtn.innerText = "Đăng nhập";
+          toggleText.innerHTML = 'Chưa có tài khoản? <span id="toggle">Đăng ký</span>';
+        }
+      } catch (error) {
+        alert("Lỗi: " + error.message);
+      }
+    });
+  </script>
+</body>
+</html>
